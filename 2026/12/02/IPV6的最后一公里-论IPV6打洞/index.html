@@ -1,0 +1,822 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=dark>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/bug.png">
+  <link rel="icon" href="/img/bug.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#1F3144">
+  <meta name="author" content="ZLSF">
+  <meta name="keywords" content="ZLSF,zlsf">
+  
+    <meta name="description" content="现在都已经快 2027 年了，目前 IPv6 的应用应该早就遍布全球了吧，让我来康康 belike … 什么叫我们俩都有 IPv6 全球单播地址却互相无法 ping 通，我也没开防火墙啊？什么叫我上面还有一个防火墙？ 这个防火墙的操作界面可能长这样：  也可能长这样：   现状：地址有了，路没通现在不少设备已经被运营商发了 IPv6 公网地址。 手机、家宽、云主机，随手 ip addr 就能看到一">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IPV6的最后一公里-论IPV6打洞">
+<meta property="og:url" content="https://zlsf-zl.github.io/2026/12/02/IPV6%E7%9A%84%E6%9C%80%E5%90%8E%E4%B8%80%E5%85%AC%E9%87%8C-%E8%AE%BAIPV6%E6%89%93%E6%B4%9E/index.html">
+<meta property="og:site_name" content="ZLSF的博客">
+<meta property="og:description" content="现在都已经快 2027 年了，目前 IPv6 的应用应该早就遍布全球了吧，让我来康康 belike … 什么叫我们俩都有 IPv6 全球单播地址却互相无法 ping 通，我也没开防火墙啊？什么叫我上面还有一个防火墙？ 这个防火墙的操作界面可能长这样：  也可能长这样：   现状：地址有了，路没通现在不少设备已经被运营商发了 IPv6 公网地址。 手机、家宽、云主机，随手 ip addr 就能看到一">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zlsf-zl.github.io/2026/12/02/IPV6%E7%9A%84%E6%9C%80%E5%90%8E%E4%B8%80%E5%85%AC%E9%87%8C-%E8%AE%BAIPV6%E6%89%93%E6%B4%9E/%E5%85%89%E7%8C%AB%E7%AE%A1%E7%90%86%E7%95%8C%E9%9D%A2.png">
+<meta property="og:image" content="https://zlsf-zl.github.io/2026/12/02/IPV6%E7%9A%84%E6%9C%80%E5%90%8E%E4%B8%80%E5%85%AC%E9%87%8C-%E8%AE%BAIPV6%E6%89%93%E6%B4%9E/%E6%89%8B%E6%9C%BA%E7%83%AD%E7%82%B9%E7%AE%A1%E7%90%86%E7%95%8C%E9%9D%A2.png">
+<meta property="article:published_time" content="2026-12-02T07:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T08:26:12.136Z">
+<meta property="article:author" content="ZLSF">
+<meta property="article:tag" content="ZLSF,zlsf">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zlsf-zl.github.io/2026/12/02/IPV6%E7%9A%84%E6%9C%80%E5%90%8E%E4%B8%80%E5%85%AC%E9%87%8C-%E8%AE%BAIPV6%E6%89%93%E6%B4%9E/%E5%85%89%E7%8C%AB%E7%AE%A1%E7%90%86%E7%95%8C%E9%9D%A2.png">
+  
+  
+  
+  <title>IPV6的最后一公里-论IPV6打洞 - ZLSF的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"zlsf-zl.github.io","root":"/","version":"1.9.7","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":"6qfbMdW9PFOPATbmhAiyPWcK-MdYXbMMI","app_key":"X9xyyWbc7hafcwTqYXwdhjE5","server_url":"https://6qfbmdw9.api.lncldglobal.com","path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', '');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>ZLSF的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/start.jpg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="IPV6的最后一公里-论IPV6打洞"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-02 15:20" pubdate>
+          2026年12月2日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.3k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          20 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="leancloud-page-views-container" class="post-meta" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          <span id="leancloud-page-views"></span> 次
+        </span>
+        
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">IPV6的最后一公里-论IPV6打洞</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>现在都已经快 2027 年了，目前 IPv6 的应用应该早就遍布全球了吧，让我来康康 belike …</p>
+<p>什么叫我们俩都有 IPv6 全球单播地址却互相无法 ping 通，我也没开防火墙啊？什么叫我上面还有一个防火墙？</p>
+<p>这个防火墙的操作界面可能长这样：</p>
+<p><img src="/2026/12/02/IPV6%E7%9A%84%E6%9C%80%E5%90%8E%E4%B8%80%E5%85%AC%E9%87%8C-%E8%AE%BAIPV6%E6%89%93%E6%B4%9E/%E5%85%89%E7%8C%AB%E7%AE%A1%E7%90%86%E7%95%8C%E9%9D%A2.png" srcset="/img/loading.gif" lazyload></p>
+<p>也可能长这样：</p>
+<p><img src="/2026/12/02/IPV6%E7%9A%84%E6%9C%80%E5%90%8E%E4%B8%80%E5%85%AC%E9%87%8C-%E8%AE%BAIPV6%E6%89%93%E6%B4%9E/%E6%89%8B%E6%9C%BA%E7%83%AD%E7%82%B9%E7%AE%A1%E7%90%86%E7%95%8C%E9%9D%A2.png" srcset="/img/loading.gif" lazyload></p>
+<hr>
+<h3 id="现状：地址有了，路没通"><a href="#现状：地址有了，路没通" class="headerlink" title="现状：地址有了，路没通"></a>现状：地址有了，路没通</h3><p>现在不少设备已经被运营商发了 IPv6 公网地址。</p>
+<p>手机、家宽、云主机，随手 <code>ip addr</code> 就能看到一个 <code>240e:</code> 或者 <code>2001:</code> 开头的全球单播地址。</p>
+<p>按理说，两个都有公网 IPv6 的设备，应该能直接互访。</p>
+<p>现实是，中间永远隔着一台你动不了的网关。</p>
+<ul>
+<li>家用路由器</li>
+<li>运营商送的光猫路由一体机</li>
+<li>手机热点</li>
+</ul>
+<p>这些东西默认挂着防火墙，入站流量一律 drop。</p>
+<p>你的设备明明有公网地址，可实际上只出不进。</p>
+<p>对方主动连你，包在网关那一层就被扔了，根本碰不到你的设备。</p>
+<p>更麻的是，这些网关的防火墙你根本没得改：</p>
+<ul>
+<li>光猫要超管账号，还不一定给</li>
+<li>家用路由器固件阉割，IPv6 防火墙开关都不一定有</li>
+<li>手机热点连个像样的设置项都没有</li>
+</ul>
+<p>这一公里，卡得死死的。</p>
+<hr>
+<h3 id="最简的解法：两边一起捅"><a href="#最简的解法：两边一起捅" class="headerlink" title="最简的解法：两边一起捅"></a>最简的解法：两边一起捅</h3><p>既然入站被挡，那就别等入站。</p>
+<p>关键点在于：防火墙拦的是“没有对应状态的入站包”，而不是“所有入站包”。</p>
+<p>民用防火墙一般没有经过特别设置的情况下会存在一种情况：</p>
+<p>只要你先从这个端口发一个包出去，网关就会记下这条映射（源端口对应你）。</p>
+<p>在一段时间内，从那个对端回来的包就算“有状态”，会被放行。</p>
+<p>这是我们的设备能够访问任意网站且能成功接收到网站的回复的基本原则。</p>
+<p>所以穿透思路很简单：</p>
+<ol>
+<li>双方事先约定好：我发到你的 A 端口，你发到我的 B 端口</li>
+<li>两边同时从自己的接收端口，向对方发一个 UDP 包</li>
+<li>这两个包各自捅开自己这一侧的防火墙</li>
+<li>之后双方再发包，就都能进来了</li>
+</ol>
+<p>不用改防火墙，不用做端口转发，也不用公网中转机。</p>
+<p>这就叫 UDP 打洞（UDP hole punching）。也是 IPv4 打洞的基础原理之一，不过 IPv4 打洞要复杂的多因为 NAT 的存在。</p>
+<p>要点是“同时”：两边都得先出后进。</p>
+<p>只有一边出、另一边等，是打不通的。</p>
+<p>而且打出来的是一个有状态的映射，网关会老化它。</p>
+<p>所以通了之后还得持续发心跳，把它一直续着。</p>
+<hr>
+<h3 id="line"><a href="#line" class="headerlink" title="line"></a>line</h3><p>那明显的，以此为原理我们可以编写个方便的打洞工具，主要需要解决几个工程问题：</p>
+<ul>
+<li>上层怎么用起来最省事</li>
+<li>中间怎么保证可靠（UDP 丢包乱序是常态）</li>
+<li>洞怎么一直活着</li>
+</ul>
+<p>由此 <code>line</code>诞生了，纯 Rust，依赖只有一个 <code>kcp2-core</code>。</p>
+<p>它干三件事：打洞、KCP 保可靠、端口映射。</p>
+<p>那么哪里可以下到呢 … </p>
+<p>其实我还没写好，等我咕亿天先 …</p>
+<p>先说说原理吧。</p>
+<hr>
+<h3 id="向上：一对端口，一个统一接口"><a href="#向上：一对端口，一个统一接口" class="headerlink" title="向上：一对端口，一个统一接口"></a>向上：一对端口，一个统一接口</h3><p><code>line</code> 对外只暴露两个命令：<code>ping</code> 和 <code>connect</code>。</p>
+<p><code>ping</code> 是连通性测试，双方互发 KCP Ping，收到就回 Pong，打印 RTT。</p>
+<p>先确认洞通不通，再谈映射。</p>
+<p><code>connect</code> 是端口映射，核心抽象只有一句话：</p>
+<p>一个 <code>connect</code> 只负责一对端口。</p>
+<p>访问方和暴露方二选一：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">--listen PROTO:LISTEN     # 访问方：本机监听一个端口，不认识对端 IP<br>--expose PROTO:TARGET     # 暴露方：声明本机一个后端地址，不认识访问方 IP<br></code></pre></td></tr></table></figure>
+
+<p>访问方这边，你在本机连 <code>8080</code>，流量就自动钻进隧道，从对端出来打到它的后端。</p>
+<p>暴露方这边，你不知道谁在连你，只知道“隧道来的请求转发到 <code>192.0.2.80:80</code>”。</p>
+<p>这里有个很爽的点：</p>
+<p>访问方不需要知道暴露方的任何 IP，暴露方也不需要知道访问方的任何 IP。</p>
+<p>双方只需要各自知道“对方的基础接收端口”和同一个 <code>conv</code>。</p>
+<p><strong>不过更令人兴奋的是，<code>192.0.2.80</code>这个 IP 地址并不意味着是暴露方本机地址，这意味着暴露方可以进行类似路由器映射的行为，将本体作为内网其他设备的代理将其他设备的端口也暴露出去。</strong></p>
+<p>TCP 和 UDP 走同一套接口，差别只在规则前缀：</p>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs powershell"><span class="hljs-comment"># 访问方：本机监听 8080</span><br>line connect <span class="hljs-number">2001</span>:db8::<span class="hljs-number">2</span> <span class="hljs-number">40002</span> <span class="hljs-number">40001</span> <span class="hljs-literal">--channels</span> <span class="hljs-number">4</span> <span class="hljs-literal">--listen</span> tcp:<span class="hljs-number">8080</span><br><br><span class="hljs-comment"># 暴露方：转发到本机 192.0.2.80:80</span><br>line connect <span class="hljs-number">2001</span>:db8::<span class="hljs-number">1</span> <span class="hljs-number">40001</span> <span class="hljs-number">40002</span> <span class="hljs-literal">--channels</span> <span class="hljs-number">4</span> <span class="hljs-literal">--expose</span> tcp:<span class="hljs-number">192.0</span>.<span class="hljs-number">2.80</span>:<span class="hljs-number">80</span><br></code></pre></td></tr></table></figure>
+
+<p>底层其实是把“本地连接”和“隧道会话”抽象成了同一种 <code>Connection</code>：</p>
+<ul>
+<li>TCP 就是一个 <code>TcpStream</code></li>
+<li>UDP 就是带固定 peer 的 <code>UdpSocket</code></li>
+</ul>
+<p>上层统一 <code>read</code> &#x2F; <code>write</code> &#x2F; <code>shutdown</code>，所以 TCP 和 UDP 只是规则解析时的差别，传输层完全不用改。</p>
+<p>这就是所谓的向上统一接口：协议差异被吃在规则解析里，传输和隧道只认字节流。</p>
+<hr>
+<h3 id="中间：KCP-扛不可靠的-UDP"><a href="#中间：KCP-扛不可靠的-UDP" class="headerlink" title="中间：KCP 扛不可靠的 UDP"></a>中间：KCP 扛不可靠的 UDP</h3><p>裸 UDP 打洞能通，但不保证到。</p>
+<p>丢包、乱序、重复，线路老化半路丢一下，纯 UDP 就寄了。</p>
+<p>所以隧道里套了一层 KCP：可靠、有序、带重传，跑在 UDP 上。</p>
+<p>一条链路就是一个 <code>KcpTransport</code>：</p>
+<ul>
+<li>一个 UDP 套接字，同一个本地端口进、同一个本地端口出</li>
+<li>MTU 固定 1200</li>
+<li><code>nodelay(true, 10, 2, true)</code>：快速重传，不要传统拥塞控制那套保守退让</li>
+<li><code>wndsize(128, 128)</code>：窗口拉大，别被小窗卡住</li>
+<li><code>dead_link(20)</code>：连续无响应就判死</li>
+</ul>
+<p>“同一个端口进、同一个端口出”是打洞的硬要求。</p>
+<p>换端口出去，网关那边的会话就对不上了，洞白打。</p>
+<p>所以收发都绑在本地端口上，目标固定是对方的目标端口。</p>
+<p>隧道里跑的是自研帧，不是裸数据。</p>
+<p>公共帧头长这样：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">magic(4) | version(1) kind(1) 保留(2) | sequence(u32 LE) | sent_at_ms(u64 LE)<br>| [session_id(u64 LE)，仅隧道帧] | payload_len(u32 LE) | payload<br></code></pre></td></tr></table></figure>
+
+<p>ping 用魔数 <code>LNP2</code>，隧道用 <code>LNCT</code>，靠魔数就把两类帧分开了。</p>
+<p>隧道帧一共 6 种：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">HEARTBEAT   HEARTBEAT_ACK   OPEN   OPEN_RESULT   DATA   CLOSE<br></code></pre></td></tr></table></figure>
+
+<p>一次 TCP 映射的完整链路大概是：</p>
+<ol>
+<li>访问方本地 accept 到一个连接</li>
+<li>发 <code>OPEN&#123;session_id, tcp&#125;</code> 过去</li>
+<li>暴露方收到 <code>OPEN</code>，去 connect 本机后端，回 <code>OPEN_RESULT&#123;accepted&#125;</code></li>
+<li>之后两边就是 <code>DATA</code> 帧来回搬字节</li>
+<li>任一端读完或者超时，发 <code>CLOSE</code></li>
+</ol>
+<p><code>session_id</code> 高 32 位是本端随机生成的 <code>node_id</code>，低 32 位是自增序号。</p>
+<p>这样两个方向的会话 id 不会打架。</p>
+<p>万一撞了，暴露方那边会直接拒掉。</p>
+<hr>
+<h3 id="通道池：一条不够就多开几条"><a href="#通道池：一条不够就多开几条" class="headerlink" title="通道池：一条不够就多开几条"></a>通道池：一条不够就多开几条</h3><p><code>connect</code> 可以开多个通道：<code>--channels N</code>。</p>
+<p>第 N 条通道会自动占一套连续的端口：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs text">本地端口 = 基础本地端口 + N<br>目标端口 = 基础目标端口 + N<br>conv     = 基础 conv + N<br></code></pre></td></tr></table></figure>
+
+<p>TCP 是每条连接占一条通道，按负载均衡分：</p>
+<p>先找空闲通道，全忙就挑负载最轻的那条。</p>
+<p>UDP 是无连接的，多通道对它没意义，所以永远只用通道 0。</p>
+<p>这里有个前提：防火墙那边的端口映射，用户得提前配成一段连续的端口范围。</p>
+<p>不然第 1 条通道能通，第 2 条就被挡在门外。</p>
+<p>这玩意我暂时不确定是否能优化线路连接，所以最好不启用，其默认为仅 1 通道可用。</p>
+<hr>
+<h3 id="维持：心跳把洞续着"><a href="#维持：心跳把洞续着" class="headerlink" title="维持：心跳把洞续着"></a>维持：心跳把洞续着</h3><p>打洞打出来的映射是有状态的，网关会老化它。</p>
+<p>一段时间没流量，映射就没了，洞就没了。</p>
+<p>所以 <code>line</code> 里每条通道都有自己的心跳：</p>
+<ul>
+<li>空闲通道按 <code>--heartbeat</code>（默认 20s）发一个 <code>HEARTBEAT</code></li>
+<li>对端收到回 <code>HEARTBEAT_ACK</code></li>
+<li>只要还在发，网关就认为这条映射仍然活着</li>
+</ul>
+<p>判断“空闲”的方式是看这条通道上挂了多少个会话（load）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">load == 0 才发心跳<br></code></pre></td></tr></table></figure>
+
+<p>有数据在跑的时候，数据本身就是心跳，不用再额外发。</p>
+<p>另一个是会话超时 <code>--timeout</code>（默认 60s）：</p>
+<ul>
+<li>一个映射会话 60s 内没有任何活动，就关掉</li>
+<li>发 <code>CLOSE</code>，释放本地连接和后端 socket</li>
+</ul>
+<p>这套东西合起来，效果是：</p>
+<ul>
+<li>洞一直活着</li>
+<li>死连接不会越堆越多</li>
+</ul>
+<hr>
+<h3 id="收尾"><a href="#收尾" class="headerlink" title="收尾"></a>收尾</h3><p>至于将内网的 IPv6 设备暴露出来有啥用 …</p>
+<p>Emm，目前来看可以用于一些内网游戏比如 MC 联机，或者可以用于远控之类的共享屏幕 …</p>
+<p>目前还能进一步研究，比如将其直接安装在手机上，具体的原理是开发一个软件，该软件绑定一个 IP 加端口用来接收网络数据明显是合法的，该软件向内网的一台设备的 IP 加端口发送数据明显也是合法的，那把这个 IP 换成 IPv6 公网地址，也就相当于绕开手机防火墙还不需要麻烦的 ROOT，完成相当于路由器的映射功能，获得一个与公网 IPv4 相当权利的访问设备方式。</p>
+<p>不过这也得咕着先 【狗头】</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>IPV6的最后一公里-论IPV6打洞</div>
+      <div>https://zlsf-zl.github.io/2026/12/02/IPV6的最后一公里-论IPV6打洞/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>ZLSF</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月2日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/07/30/%E6%88%91%E5%8E%BB-%E8%B7%AF%E7%94%B1%E5%99%A8-%E5%85%B6%E4%B8%89/" title="我去！路由器！其三">
+                        <span class="hidden-mobile">我去！路由器！其三</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+      <span>by ZLSF</span>
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="leancloud-site-pv-container" style="display: none">
+        总访问量 
+        <span id="leancloud-site-pv"></span>
+         次
+      </span>
+    
+    
+      <span id="leancloud-site-uv-container" style="display: none">
+        总访客数 
+        <span id="leancloud-site-uv"></span>
+         人
+      </span>
+    
+    
+
+  
+</div>
+
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/leancloud.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

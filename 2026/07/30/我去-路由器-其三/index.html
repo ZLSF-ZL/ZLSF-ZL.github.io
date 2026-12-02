@@ -16,15 +16,15 @@
   <meta name="author" content="ZLSF">
   <meta name="keywords" content="ZLSF,zlsf">
   
-    <meta name="description" content="当你看到这篇文章时，我就假装你已经有了一个提取好的固件。 分析路由器固件时，常能碰到带文件系统的 Linux 镜像，也能碰到 VxWorks 那种把代码和资源放在一起的镜像。后者常见于一些老设备，分析起来更费劲，本篇先从 Linux 入手。 这次先把根文件系统解出来，再顺着启动链找 Web 服务，看看它到底是怎么被拉起来的。  提取固件环境与工具准备这次的小白鼠是 D-Link 的 DI_8003">
+    <meta name="description" content="当你看到这篇文章时，我就假装你已经有了一个提取好的固件。 分析路由器固件时，常能碰到带文件系统的 Linux 镜像，也能碰到 RTOS 那种把代码和资源放在一起的镜像。后者常见于一些老设备，分析起来更费劲，本篇先从 Linux 入手。 这次先把根文件系统解出来，再顺着启动链找 Web 服务，看看它到底是怎么被拉起来的。  提取固件环境与工具准备这次的小白鼠是 D-Link 的 DI_8003-16">
 <meta property="og:type" content="article">
 <meta property="og:title" content="我去！路由器！其三">
 <meta property="og:url" content="https://zlsf-zl.github.io/2026/07/30/%E6%88%91%E5%8E%BB-%E8%B7%AF%E7%94%B1%E5%99%A8-%E5%85%B6%E4%B8%89/index.html">
 <meta property="og:site_name" content="ZLSF的博客">
-<meta property="og:description" content="当你看到这篇文章时，我就假装你已经有了一个提取好的固件。 分析路由器固件时，常能碰到带文件系统的 Linux 镜像，也能碰到 VxWorks 那种把代码和资源放在一起的镜像。后者常见于一些老设备，分析起来更费劲，本篇先从 Linux 入手。 这次先把根文件系统解出来，再顺着启动链找 Web 服务，看看它到底是怎么被拉起来的。  提取固件环境与工具准备这次的小白鼠是 D-Link 的 DI_8003">
+<meta property="og:description" content="当你看到这篇文章时，我就假装你已经有了一个提取好的固件。 分析路由器固件时，常能碰到带文件系统的 Linux 镜像，也能碰到 RTOS 那种把代码和资源放在一起的镜像。后者常见于一些老设备，分析起来更费劲，本篇先从 Linux 入手。 这次先把根文件系统解出来，再顺着启动链找 Web 服务，看看它到底是怎么被拉起来的。  提取固件环境与工具准备这次的小白鼠是 D-Link 的 DI_8003-16">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-07-30T13:59:42.000Z">
-<meta property="article:modified_time" content="2026-11-26T14:25:19.590Z">
+<meta property="article:modified_time" content="2026-11-28T06:49:48.774Z">
 <meta property="article:author" content="ZLSF">
 <meta property="article:tag" content="ZLSF,zlsf">
 <meta name="twitter:card" content="summary_large_image">
@@ -287,7 +287,7 @@
               <div class="markdown-body">
                 
                 <p>当你看到这篇文章时，我就假装你已经有了一个提取好的固件。</p>
-<p>分析路由器固件时，常能碰到带文件系统的 Linux 镜像，也能碰到 VxWorks 那种把代码和资源放在一起的镜像。后者常见于一些老设备，分析起来更费劲，本篇先从 Linux 入手。</p>
+<p>分析路由器固件时，常能碰到带文件系统的 Linux 镜像，也能碰到 RTOS 那种把代码和资源放在一起的镜像。后者常见于一些老设备，分析起来更费劲，本篇先从 Linux 入手。</p>
 <p>这次先把根文件系统解出来，再顺着启动链找 Web 服务，看看它到底是怎么被拉起来的。</p>
 <hr>
 <h3 id="提取固件"><a href="#提取固件" class="headerlink" title="提取固件"></a>提取固件</h3><h4 id="环境与工具准备"><a href="#环境与工具准备" class="headerlink" title="环境与工具准备"></a>环境与工具准备</h4><p>这次的小白鼠是 D-Link 的 <code>DI_8003-16.07.26A1.trx</code>，大小为 6210156 字节。</p>
@@ -585,6 +585,12 @@
                 <div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
+                    
+                      <a href="/2026/12/02/IPV6%E7%9A%84%E6%9C%80%E5%90%8E%E4%B8%80%E5%85%AC%E9%87%8C-%E8%AE%BAIPV6%E6%89%93%E6%B4%9E/" title="IPV6的最后一公里-论IPV6打洞">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">IPV6的最后一公里-论IPV6打洞</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
                     
                   </article>
                   <article class="post-next col-6">
